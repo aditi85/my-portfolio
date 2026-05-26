@@ -10,6 +10,7 @@ export default function Home() {
   const [isHovered, setIsHovered] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [flash, setFlash] = useState(false);
 
   // Dynamic Skill Index Tracking for Standalone Boxes
   const [langIdx, setLangIdx] = useState(0);
@@ -46,19 +47,48 @@ export default function Home() {
 
   if (!mounted) return null;
 
+  const triggerFlash = (callback: () => void) => {
+    setFlash(true);
+    setTimeout(() => {
+      setFlash(false);
+      callback();
+    }, 350);
+  };
+
   const handleWatchClick = () => {
     setIsClicking(true);
     setTimeout(() => {
-      setStarted(true);
-      setTimeout(() => {
-        setScanComplete(true);
-      }, 3000);
+      triggerFlash(() => {
+        setStarted(true);
+        setTimeout(() => {
+          triggerFlash(() => {
+            setScanComplete(true);
+          });
+        }, 3000);
+      });
     }, 1500);
   };
 
   return (
     <main className="min-h-screen bg-[#030712] relative overflow-y-auto overflow-x-hidden font-sans select-none scroll-smooth">
       
+      {/* ⚡ FLASH OVERLAY */}
+      <AnimatePresence>
+        {flash && (
+          <motion.div
+            key="flash"
+            initial={{ opacity: 0.9 }}
+            animate={{ opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="fixed inset-0 z-[9999] pointer-events-none"
+            style={{
+              background: "radial-gradient(ellipse at center, rgba(0,240,255,0.95) 0%, rgba(0,100,200,0.7) 40%, rgba(0,0,0,0.0) 100%)",
+            }}
+          />
+        )}
+      </AnimatePresence>
+
       {/* 🌌 CINEMATIC BACKGROUND GRID */}
       <div 
         className="absolute inset-0 opacity-15 pointer-events-none"
@@ -230,8 +260,7 @@ export default function Home() {
                   ADITI MAHESHWARI
                 </h3>
                 <p className="text-slate-300 font-sans text-sm leading-relaxed tracking-wide max-w-3xl">
-                  Second-year B.Tech Computer Science student with a strong interest in cyber architecture and development systems. 
-                  Skilled in logic compilation, script engines, and data analytics.
+                  Second-year B.Tech Computer Science student with a strong interest in Generative AI. Skilled in Python and core computer science concepts, currently exploring AI tools and prompt engineering. Quick learner with good problem-solving and communication skills.
                 </p>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 font-mono text-[11px]">
